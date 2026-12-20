@@ -1,0 +1,39 @@
+# Secrets
+.env
+.env.*
+!.env.example
+env-add*.txt
+signing-key-info.txt
+*.keystore
+*.jks
+*.pub
+
+# Runtime data (SQLite DB, served APK, Tailscale state)
+data/
+ts-state/
+*.db
+*.db-shm
+*.db-wal
+*.sqlite*
+
+# APK build outputs
+*.apk
+*.aab
+*.idsig
+app-release*
+node_modules/
+build/
+.gradle/
+
+# Python
+__pycache__/
+*.pyc
+
+# Backups
+backup/
+*.bak
+
+# OS junk
+Thumbs.db
+desktop.ini
+.DS_Store

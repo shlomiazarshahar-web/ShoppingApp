@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>מצב חנות · מוקאפ</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap">
+<style>
+/* מוקאפ בלבד (לא חלק מהאפליקציה). הצבעים לקוחים מ-static/style.css */
+:root { --page: #e6eded; --ink: #14292b; --sub: #647a7c; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 15px/1.4 "Rubik", system-ui, sans-serif; padding: 24px 16px 48px; }
+h1 { margin: 0 0 4px; font-size: 1.4rem; }
+.lead { margin: 0 0 24px; color: var(--sub); max-width: 760px; }
+.row { display: flex; flex-wrap: wrap; gap: 28px; justify-content: center; }
+figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+figcaption { font-size: .85rem; color: var(--sub); max-width: 290px; text-align: center; }
+figcaption b { color: var(--ink); display: block; font-size: .95rem; }
+
+/* מסגרת טלפון */
+.phone { width: 300px; height: 620px; border-radius: 34px; border: 8px solid #1d2526; overflow: hidden; position: relative; display: flex; flex-direction: column; box-shadow: 0 10px 30px rgba(0,0,0,.18); }
+
+/* פלטת האפליקציה */
+.light { --bg: #eff5f5; --fg: #14292b; --card: #fff; --acc: #0f7c80; --acc-fg: #fff; --muted: #647a7c; --line: #dde8e8; --store: #0b4f52; --store-fg: #fff; --bar: #8fe3e4; }
+.dark  { --bg: #0f1718; --fg: #e2eded; --card: #182325; --acc: #4fc3c4; --acc-fg: #062022; --muted: #8aa1a2; --line: #243233; --store: #182325; --store-fg: #e2eded; --bar: #4fc3c4; }
+.phone { background: var(--bg); color: var(--fg); }
+
+.top { background: var(--acc); color: var(--acc-fg); padding: 26px 14px 14px; border-radius: 0 0 20px 20px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.top h2 { margin: 0; font-size: 1.15rem; }
+.top small { font-size: .75rem; opacity: .85; }
+.acts { display: flex; gap: 6px; align-items: center; }
+.rb { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: color-mix(in srgb, var(--acc-fg) 18%, transparent); }
+.rb svg { width: 17px; height: 17px; }
+.uchip { display: flex; align-items: center; gap: 5px; border-radius: 999px; padding: 3px 10px 3px 3px; background: color-mix(in srgb, var(--acc-fg) 18%, transparent); font-size: .8rem; }
+.uchip i { width: 22px; height: 22px; border-radius: 50%; background: var(--acc-fg); color: var(--acc); display: grid; place-items: center; font-style: normal; font-weight: 700; font-size: .72rem; }
+
+/* כותרת במצב חנות */
+.store .top { background: var(--store); color: var(--store-fg); flex-wrap: wrap; }
+.dark.store .top { border: 1px solid var(--acc); border-top: 0; }
+.store .top h2 { display: flex; align-items: center; gap: 7px; }
+.store .top h2 svg { width: 20px; height: 20px; color: var(--bar); }
+.finish { border-radius: 999px; padding: 6px 12px; font-size: .8rem; font-weight: 500; background: var(--bar); color: #062022; }
+.prog { flex-basis: 100%; height: 5px; border-radius: 3px; background: color-mix(in srgb, var(--store-fg) 18%, transparent); overflow: hidden; margin-top: 4px; }
+.prog b { display: block; height: 100%; width: 36%; background: var(--bar); border-radius: 3px; }
+
+.list { flex: 1; padding: 10px; display: flex; flex-direction: column; gap: 10px; overflow: hidden; }
+.card { background: var(--card); border-radius: 15px; padding: 2px 12px; }
+.gh { display: flex; align-items: center; gap: 6px; font-size: .68rem; font-weight: 500; color: var(--muted); padding: 7px 0 1px; }
+.gh i { width: 7px; height: 7px; border-radius: 50%; }
+.it { display: flex; align-items: center; gap: 9px; padding: 8px 0; border-top: 1px solid var(--line); font-size: .92rem; }
+.card .it:nth-child(2) { border-top: 0; }
+.ck { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--acc); flex: none; }
+.nm { flex: 1; }
+.qty { font-size: .74rem; color: var(--acc); background: color-mix(in srgb, var(--acc) 12%, transparent); padding: 1px 8px; border-radius: 999px; }
+.x { color: var(--muted); opacity: .7; font-size: .85rem; }
+
+/* במצב חנות: שורות גבוהות, טקסט גדול, בלי איקס */
+.store .it { padding: 13px 0; font-size: 1.08rem; gap: 12px; }
+.store .ck { width: 30px; height: 30px; }
+.store .qty { font-size: .85rem; padding: 2px 10px; }
+
+.done { display: flex; align-items: center; gap: 9px; padding: 10px 0; font-size: .92rem; }
+.done .ok { width: 20px; height: 20px; border-radius: 50%; background: var(--acc); color: var(--acc-fg); display: grid; place-items: center; font-size: .65rem; }
+.done .cnt { font-size: .75rem; color: var(--acc); background: color-mix(in srgb, var(--acc) 14%, transparent); padding: 1px 8px; border-radius: 999px; }
+
+.addbar { display: flex; gap: 7px; padding: 8px 10px 14px; }
+.addbar span { flex: 1; background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 9px 14px; color: var(--muted); font-size: .88rem; }
+.addbar b, .fab { width: 42px; height: 42px; border-radius: 50%; background: var(--acc); color: var(--acc-fg); display: grid; place-items: center; font-size: 1.5rem; font-weight: 400; flex: none; }
+.fabs { position: absolute; bottom: 18px; left: 16px; display: flex; gap: 8px; align-items: center; }
+.fab { box-shadow: 0 4px 14px rgba(0,0,0,.25); width: 50px; height: 50px; }
+.cartbtn { width: 42px; height: 42px; border-radius: 50%; flex: none; display: grid; place-items: center; background: var(--card); color: var(--acc); border: 1.5px solid var(--acc); }
+.cartbtn svg { width: 20px; height: 20px; }
+.cartbtn.on { width: 50px; height: 50px; background: var(--bar); color: #062022; border-color: var(--bar); box-shadow: 0 4px 14px rgba(0,0,0,.25); }
+
+.toast { position: absolute; bottom: 80px; left: 12px; right: 12px; background: #0b4f52; color: #fff; border-radius: 13px; padding: 9px 14px; display: flex; justify-content: space-between; font-size: .85rem; box-shadow: 0 6px 20px rgba(0,0,0,.22); }
+.toast b { color: #8fe3e4; }
+.dark .toast { background: var(--card); border: 1px solid var(--line); color: var(--fg); }
+.dark .toast b { color: var(--acc); }
+
+/* חלון ההרשאה של המערכת */
+.scrim { position: absolute; inset: 0; background: rgba(0,0,0,.4); display: grid; place-items: center; }
+.sys { width: 250px; background: #f2f2f2; color: #111; border-radius: 16px; padding: 16px 16px 8px; text-align: center; font-size: .85rem; }
+.sys p { margin: 0 0 12px; }
+.sys div { display: flex; border-top: 1px solid #ccc; }
+.sys div span { flex: 1; padding: 10px 0; color: #0a64d6; }
+.sys div span + span { border-inline-start: 1px solid #ccc; font-weight: 600; }
+.why { position: absolute; top: 120px; left: 18px; right: 18px; color: #fff; text-align: center; font-size: .82rem; }
+
+/* מסך נעילה */
+.lock { background: linear-gradient(160deg, #1e3a4a, #0c1a20); color: #fff; align-items: center; }
+.lock .time { font-size: 3.4rem; font-weight: 300; margin-top: 70px; letter-spacing: 1px; }
+.lock .date { font-size: .9rem; opacity: .8; }
+.note { margin-top: 36px; width: 268px; background: rgba(255,255,255,.88); color: #111; border-radius: 16px; padding: 10px 12px; display: flex; gap: 10px; align-items: flex-start; }
+.note .ic { width: 34px; height: 34px; border-radius: 8px; background: #0f7c80; flex: none; display: grid; place-items: center; }
+.note .ic svg { width: 20px; height: 20px; color: #fff; }
+.note .tx { flex: 1; min-width: 0; font-size: .82rem; }
+.note .tx b { display: flex; justify-content: space-between; font-size: .78rem; font-weight: 500; color: #555; }
+.note .tx strong { display: block; font-size: .9rem; margin-top: 1px; }
+
+/* חלונית "סיימת לקנות?" — באותו סגנון של חלוניות האפליקציה */
+.dim { position: absolute; inset: 0; background: rgba(0,0,0,.35); }
+.sheet { position: absolute; left: 0; right: 0; bottom: 0; background: var(--card); color: var(--fg); border-radius: 20px 20px 0 0; padding: 8px 16px 18px; display: flex; flex-direction: column; gap: 12px; text-align: center; }
+.grab { width: 40px; height: 4px; border-radius: 2px; background: var(--line); align-self: center; }
+.sheet .big { width: 52px; height: 52px; border-radius: 50%; align-self: center; display: grid; place-items: center; background: color-mix(in srgb, var(--acc) 14%, transparent); color: var(--acc); }
+.sheet .big svg { width: 28px; height: 28px; }
+.sheet h3 { margin: 0; font-size: 1.15rem; }
+.sheet p { margin: -6px 0 2px; font-size: .85rem; color: var(--muted); }
+.btns { display: flex; gap: 10px; }
+.btns span { flex: 1; border-radius: 999px; padding: 12px 0; font-weight: 500; font-size: .95rem; }
+.btns .pri { background: var(--acc); color: var(--acc-fg); }
+.btns .sec { border: 1px solid var(--acc); color: var(--acc); }
+
+/* אנימציית סיום: עיגול וי שמתמלא, קונפטי בצבעי הקטגוריות. בפועל רצה פעם אחת (כ-2 שניות); כאן בלולאה להדגמה */
+.party { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; position: relative; overflow: hidden; }
+.party .ring { width: 110px; height: 110px; border-radius: 50%; background: var(--acc); color: var(--acc-fg); display: grid; place-items: center; animation: pop 2.6s ease-out infinite; }
+.party .ring svg { width: 56px; height: 56px; stroke-dasharray: 30; stroke-dashoffset: 30; animation: draw 2.6s ease-out infinite; }
+.party h3 { margin: 6px 0 0; font-size: 1.35rem; animation: fadeup 2.6s ease-out infinite; }
+.party p { margin: 0; color: var(--muted); font-size: .9rem; animation: fadeup 2.6s ease-out infinite; }
+.party i { position: absolute; top: 46%; left: 50%; width: 8px; height: 12px; border-radius: 2px; opacity: 0; animation: burst 2.6s ease-out infinite; }
+@keyframes pop { 0% { transform: scale(.2); } 18% { transform: scale(1.12); } 26%, 100% { transform: scale(1); } }
+@keyframes draw { 0%, 15% { stroke-dashoffset: 30; } 40%, 100% { stroke-dashoffset: 0; } }
+@keyframes fadeup { 0%, 25% { opacity: 0; transform: translateY(10px); } 45%, 100% { opacity: 1; transform: none; } }
+@keyframes burst { 0%, 15% { opacity: 0; transform: translate(-50%, -50%); } 22% { opacity: 1; } 80% { opacity: 1; } 100% { opacity: 0; transform: translate(calc(-50% + var(--x)), calc(-50% + var(--y))) rotate(var(--r)); } }
+.empty { flex: 1; display: grid; place-items: center; color: var(--muted); font-size: .9rem; }
+</style>
+</head>
+<body>
+<h1>מצב חנות · מוקאפ</h1>
+<p class="lead">גודל טלפון, בהיר וכהה. הצבעים מהפלטה הקיימת של האפליקציה. התוכן לדוגמה בלבד.</p>
+
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="cart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/>
+    <path d="M2.5 3.5h2.6l2.3 11.2a1.6 1.6 0 0 0 1.6 1.3h8.6a1.6 1.6 0 0 0 1.6-1.2l1.6-6.8H6.1"/>
+  </symbol>
+  <symbol id="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>
+  </symbol>
+</svg>
+
+<div class="row">
+
+  <!-- 1. רגיל, עם כפתור העגלה -->
+  <figure>
+    <div class="phone light">
+      <div class="top">
+        <div><h2>רשימת קניות</h2><small>7 פריטים לקנות</small></div>
+        <div class="acts">
+          <span class="rb"><svg><use href="#moon"/></svg></span>
+          <span class="uchip"><i>ש</i>שלומי</span>
+        </div>
+      </div>
+      <div class="list">
+        <div class="card">
+          <div class="gh"><i style="background:#4caf50"></i>ירקות ופירות</div>
+          <div class="it"><span class="ck"></span><span class="nm">עגבניה</span><span class="qty">1 ק"ג</span><span class="x">✕</span></div>
+          <div class="it"><span class="ck"></span><span class="nm">מלפפון</span><span class="qty">5</span><span class="x">✕</span></div>
+          <div class="it"><span class="ck"></span><span class="nm">בננה</span><span class="x">✕</span></div>
+        </div>
+        <div class="card">
+          <div class="gh"><i style="background:#42a5f5"></i>מוצרי חלב</div>
+          <div class="it"><span class="ck"></span><span class="nm">חלב 3%</span><span class="qty">2</span><span class="x">✕</span></div>
+          <div class="it"><span class="ck"></span><span class="nm">גבינה צהובה</span><span class="x">✕</span></div>
+        </div>
+      </div>
+      <div class="addbar"><span>מה צריך לקנות?</span><b>+</b><i class="cartbtn"><svg><use href="#cart"/></svg></i></div>
+    </div>
+    <figcaption><b>1. לפני: כפתור עגלה חדש</b>בתחתית, משמאל לכפתור ההוספה: עיגול לבן עם מסגרת טורקיז. לחיצה מדליקה מצב חנות.</figcaption>
+  </figure>
+
+  <!-- 2. בפעם הראשונה: הרשאת התראות -->
+  <figure>
+    <div class="phone light store">
+      <div class="top">
+        <h2><svg><use href="#cart"/></svg>בחנות · נשארו 7</h2>
+        <span class="finish">סיום קניות</span>
+        <div class="prog"><b style="width:0"></b></div>
+      </div>
+      <div class="list">
+        <div class="card">
+          <div class="gh"><i style="background:#4caf50"></i>ירקות ופירות</div>
+          <div class="it"><span class="ck"></span><span class="nm">עגבניה</span><span class="qty">1 ק"ג</span></div>
+          <div class="it"><span class="ck"></span><span class="nm">מלפפון</span><span class="qty">5</span></div>
+        </div>
+      </div>
+      <div class="scrim">
+        <div class="why">רק בפעם הראשונה שמדליקים</div>
+        <div class="sys">
+          <p><b>"רשימת קניות"</b> רוצה לשלוח לך התראות</p>
+          <div><span>לא לאפשר</span><span>לאפשר</span></div>
+        </div>
+      </div>
+    </div>
+    <figcaption><b>2. פעם ראשונה: הרשאת התראות</b>חלון של הטלפון עצמו. גם אם עונים "לא", מצב חנות עובד, רק בלי התראת חזרה.</figcaption>
+  </figure>
+
+  <!-- 3. מצב חנות בהיר -->
+  <figure>
+    <div class="phone light store">
+      <div class="top">
+        <h2><svg><use href="#cart"/></svg>בחנות · נשארו 7</h2>
+        <span class="finish">סיום קניות</span>
+        <div class="prog"><b></b></div>
+      </div>
+      <div class="list">
+        <div class="card">
+          <div class="gh"><i style="background:#4caf50"></i>ירקות ופירות</div>
+          <div class="it"><span class="ck"></span><span class="nm">עגבניה</span><span class="qty">1 ק"ג</span></div>
+          <div class="it"><span class="ck"></span><span class="nm">מלפפון</span><span class="qty">5</span></div>
+          <div class="it"><span class="ck"></span><span class="nm">בננה</span></div>
+        </div>
+        <div class="card">
+          <div class="gh"><i style="background:#42a5f5"></i>מוצרי חלב</div>
+          <div class="it"><span class="ck"></span><span class="nm">חלב 3%</span><span class="qty">2</span></div>
+          <div class="it"><span class="ck"></span><span class="nm">גבינה צהובה</span></div>
+        </div>
+        <div class="card"><div class="done"><span class="ok">✓</span>נקנו<span class="cnt">4</span></div></div>
+      </div>
+      <div class="toast">לחם סומן כנקנה <b>ביטול</b></div>
+      <div class="fabs"><span class="fab">+</span><i class="cartbtn on"><svg><use href="#cart"/></svg></i></div>
+    </div>
+    <figcaption><b>3. מצב חנות, בהיר</b>כותרת טורקיז כהה ופס התקדמות (4 מתוך 11). שורות גבוהות, נגיעה בשורה מסמנת "נקנה", אין איקס. ההוספה מצטמצמת ל"+" בפינה, ולידו העגלה דולקת בטורקיז בהיר (לחיצה עליה = סיום קניות). המסך לא נכבה.</figcaption>
+  </figure>
+
+  <!-- 4. מצב חנות כהה -->
+  <figure>
+    <div class="phone dark store">
+      <div class="top">
+        <h2><svg><use href="#cart"/></svg>בחנות · נשארו 7</h2>
+        <span class="finish">סיום קניות</span>
+        <div class="prog"><b></b></div>
+      </div>
+      <div class="list">
+        <div class="card">
+          <div class="gh"><i style="background:#4caf50"></i>ירקות ופירות</div>
+          <div class="it"><span class="ck"></span><span class="nm">עגבניה</span><span class="qty">1 ק"ג</span></div>
+          <div class="it"><span class="ck"></span><span class="nm">מלפפון</span><span class="qty">5</span></div>
+          <div class="it"><span class="ck"></span><span class="nm">בננה</span></div>
+        </div>
+        <div class="card">
+          <div class="gh"><i style="background:#42a5f5"></i>מוצרי חלב</div>
+          <div class="it"><span class="ck"></span><span class="nm">חלב 3%</span><span class="qty">2</span></div>
+          <div class="it"><span class="ck"></span><span class="nm">גבינה צהובה</span></div>
+        </div>
+        <div class="card"><div class="done"><span class="ok">✓</span>נקנו<span class="cnt">4</span></div></div>
+      </div>
+      <div class="fabs"><span class="fab">+</span><i class="cartbtn on"><svg><use href="#cart"/></svg></i></div>
+    </div>
+    <figcaption><b>4. מצב חנות, כהה</b>הכותרת כהה כמו הכרטיסים, עם מסגרת טורקיז, כדי שיהיה ברור שזה מצב אחר.</figcaption>
+  </figure>
+
+  <!-- 5. הפריט האחרון סומן -->
+  <figure>
+    <div class="phone light store">
+      <div class="top">
+        <h2><svg><use href="#cart"/></svg>בחנות · נשארו 0</h2>
+        <span class="finish">סיום קניות</span>
+        <div class="prog"><b style="width:100%"></b></div>
+      </div>
+      <div class="list">
+        <div class="card"><div class="done"><span class="ok">✓</span>נקנו<span class="cnt">11</span></div></div>
+      </div>
+      <div class="dim"></div>
+      <div class="sheet">
+        <div class="grab"></div>
+        <span class="big"><svg><use href="#cart"/></svg></span>
+        <h3>סיימת לקנות?</h3>
+        <p>כל 11 הפריטים נקנו</p>
+        <div class="btns"><span class="pri">כן, סיימתי</span><span class="sec">עוד לא</span></div>
+      </div>
+    </div>
+    <figcaption><b>5. הפריט האחרון סומן</b>החלונית קופצת לבד. "עוד לא" מבטל את הסימון של הפריט האחרון (הוא חוזר לרשימה) ונשארים במצב חנות.</figcaption>
+  </figure>
+
+  <!-- 6. אנימציית סיום -->
+  <figure>
+    <div class="phone light">
+      <div class="party">
+        <i style="background:#4caf50;--x:-95px;--y:-120px;--r:200deg"></i>
+        <i style="background:#42a5f5;--x:90px;--y:-130px;--r:-160deg"></i>
+        <i style="background:#f2a93b;--x:-120px;--y:20px;--r:240deg"></i>
+        <i style="background:#e5675a;--x:115px;--y:10px;--r:-220deg"></i>
+        <i style="background:#9c7ae0;--x:-60px;--y:140px;--r:180deg"></i>
+        <i style="background:#0f7c80;--x:70px;--y:150px;--r:-200deg"></i>
+        <i style="background:#b0875a;--x:10px;--y:-165px;--r:150deg"></i>
+        <i style="background:#8fe3e4;--x:-135px;--y:-60px;--r:-140deg"></i>
+        <i style="background:#4caf50;--x:135px;--y:-70px;--r:260deg"></i>
+        <span class="ring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+        <h3>כל הכבוד!</h3>
+        <p>11 פריטים נקנו</p>
+      </div>
+    </div>
+    <figcaption><b>6. "כן, סיימתי": אנימציית סיום</b>וי שמתמלא וקונפטי בצבעי הקטגוריות, פעם אחת, כשתי שניות. במוקאפ רץ בלולאה רק להדגמה.</figcaption>
+  </figure>
+
+  <!-- 7. חזרה למסך הבית -->
+  <figure>
+    <div class="phone light">
+      <div class="top">
+        <div><h2>רשימת קניות</h2><small></small></div>
+        <div class="acts">
+          <span class="rb"><svg><use href="#moon"/></svg></span>
+          <span class="uchip"><i>ש</i>שלומי</span>
+        </div>
+      </div>
+      <div class="empty">הרשימה ריקה. מה צריך לקנות?</div>
+      <div class="toast">11 פריטים נמחקו <b>ביטול</b></div>
+      <div class="addbar"><span>מה צריך לקנות?</span><b>+</b><i class="cartbtn"><svg><use href="#cart"/></svg></i></div>
+    </div>
+    <figcaption><b>7. חזרה למסך הבית</b>רשימת "נקנו" נמחקה ומצב חנות כבה. טוסט הביטול הרגיל מאפשר להחזיר אותה אם זה היה בטעות.</figcaption>
+  </figure>
+
+  <!-- 8. התראה במסך נעילה -->
+  <figure>
+    <div class="phone lock">
+      <div class="time">10:42</div>
+      <div class="date">יום שישי, 9 באוקטובר</div>
+      <div class="note">
+        <span class="ic"><svg><use href="#cart"/></svg></span>
+        <div class="tx">
+          <b><span>רשימת קניות</span><span>עכשיו</span></b>
+          <strong>עוד 7 פריטים ברשימה</strong>
+          לחיצה תחזיר אותך לרשימה
+        </div>
+      </div>
+    </div>
+    <figcaption><b>8. התראת חזרה</b>מופיעה פעם אחת כשיוצאים מהאפליקציה במצב חנות, בלי צליל ורטט. נעלמת כשחוזרים או ב"סיום קניות". באייפון רק כשהאפליקציה מותקנת במסך הבית.</figcaption>
+  </figure>
+
+</div>
+</body>
+</html>

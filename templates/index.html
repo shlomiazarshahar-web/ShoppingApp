@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f7c80">
+  <script>
+    // מצב כהה/בהיר לפי מה שנבחר במכשיר הזה (ברירת מחדל: בהיר). רץ לפני הציור כדי שלא יהבהב.
+    try {
+      if (localStorage.getItem('theme') === 'dark') {
+        document.documentElement.dataset.theme = 'dark';
+        document.querySelector('meta[name=theme-color]').content = '#0f1718';
+      }
+    } catch (e) {}
+  </script>
+  <title>רשימת קניות</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="{{ url_for('static', filename='icons/icon.svg') }}">
+  <link rel="apple-touch-icon" href="{{ url_for('static', filename='icons/apple-touch-icon.png') }}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="top">
+    <div>
+      <h1>רשימת קניות</h1>
+      <small id="count"></small>
+    </div>
+    <div class="top-actions">
+      <button id="saved-btn" class="theme-btn" type="button" title="רשימות שמורות" aria-label="רשימות שמורות">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M7 3h10a1 1 0 0 1 1 1v17l-6-4-6 4V4a1 1 0 0 1 1-1z"/><path d="M9.5 8h5M9.5 11.5h5"/>
+        </svg>
+      </button>
+      <button id="share-btn" class="theme-btn" type="button" aria-label="שיתוף הרשימה בוואטסאפ">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>
+          <path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4"/>
+        </svg>
+      </button>
+      <button id="theme-btn" class="theme-btn" type="button" aria-label="מצב כהה">
+        <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>
+        </svg>
+        <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4"/>
+          <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>
+        </svg>
+      </button>
+      <button id="user-chip" class="user-chip" type="button" hidden>
+        <span id="chip-initial" class="dot" aria-hidden="true"></span>
+        <span id="chip-name" class="chip-name"></span>
+      </button>
+    </div>
+    <!-- מצב חנות (#6): מחליף את הכותרת הרגילה -->
+    <h1 class="store-title">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+           stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/>
+        <path d="M2.5 3.5h2.6l2.3 11.2a1.6 1.6 0 0 0 1.6 1.3h8.6a1.6 1.6 0 0 0 1.6-1.2l1.6-6.8H6.1"/>
+      </svg>
+      <span id="store-left"></span>
+    </h1>
+    <button id="store-finish" class="store-finish" type="button">סיום קניות</button>
+    <div id="store-prog" class="store-prog" role="progressbar" aria-label="התקדמות הקניות" aria-valuemin="0" aria-valuemax="100"><b id="store-fill"></b></div>
+  </header>
+  <!-- בלי קליטה (#7) -->
+  <p id="net" class="net" role="status" aria-live="polite" hidden></p>
+  <section id="picker" class="picker" aria-labelledby="picker-title" hidden>
+    <button id="picker-back" class="link back" type="button" hidden>→ חזרה לרשימה</button>
+    <div class="picker-body">
+      <svg class="picker-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+           stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/>
+        <path d="M2.5 3.5h2.6l2.3 11.2a1.6 1.6 0 0 0 1.6 1.3h8.6a1.6 1.6 0 0 0 1.6-1.2l1.6-6.8H6.1"/>
+      </svg>
+      <h2 id="picker-title">מי עושה קניות?</h2>
+      <div id="user-grid" class="user-grid"></div>
+    </div>
+    <!-- גרסת האפליקציה: רק מתוך ה-APK (static/apk-update.js) -->
+    <div id="apk-row" class="apk-row" hidden>
+      <div class="apk-row-tx"><b>גרסת האפליקציה</b><small id="apk-sum"></small></div>
+      <span id="apk-act"></span>
+    </div>
+  </section>
+  <!-- עריכת רשימה שמורה (#25): מסך מלא. שורת ההוספה עוברת לכאן בזמן העריכה -->
+  <section id="sl-edit" class="sl-edit" aria-labelledby="sl-edit-title" hidden>
+    <header class="sl-edit-top">
+      <button id="sl-edit-back" class="theme-btn" type="button" aria-label="חזרה לרשימות השמורות">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </button>
+      <div class="sl-edit-head">
+        <h1 id="sl-edit-title"></h1>
+        <small id="sl-edit-sub"></small>
+      </div>
+    </header>
+    <div class="sl-edit-body">
+      <label class="sl-name-label" for="sl-name">שם הרשימה</label>
+      <input id="sl-name" class="sl-name" maxlength="40" autocomplete="off">
+      <div id="sl-groups" class="groups"></div>
+      <p id="sl-empty" class="sl-empty" hidden>אין פריטים ברשימה השמורה. מה להוסיף?</p>
+      <button id="sl-delete" class="sl-delete" type="button">מחק את הרשימה השמורה</button>
+    </div>
+  </section>
+  <main class="layout">
+    <section class="list-area">
+      <div id="groups" class="groups"></div>
+      <p id="empty" hidden>הרשימה ריקה. מה צריך לקנות?</p>
+    </section>
+    <aside id="side" class="side">
+      <form id="add-form" class="add" autocomplete="off">
+        <div id="ac" class="ac" hidden>
+          <div id="ac-always" class="ac-always" hidden>
+            <small id="ac-always-title">קונים תמיד</small>
+            <div id="ac-chips" class="ac-chips" role="group" aria-labelledby="ac-always-title"></div>
+          </div>
+          <ul id="ac-list" class="ac-list" role="listbox" aria-label="הצעות מהיסטוריה" hidden></ul>
+        </div>
+        <span class="add-field">
+          <input id="add-name" placeholder="מה צריך לקנות?" aria-label="פריט חדש" required
+                 role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="ac-list">
+          <!-- צילום פתק (#9): מוסתר כשאין GEMINI_API_KEY בשרת -->
+          <button type="button" id="cam-btn" class="cam-btn" aria-label="צילום פתק" hidden>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
+          </button>
+        </span>
+        <button type="submit" id="add-btn" aria-label="הוסף">+</button>
+        <button type="button" id="cart-btn" class="cart-btn" aria-pressed="false" aria-label="מצב חנות">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+           stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/>
+        <path d="M2.5 3.5h2.6l2.3 11.2a1.6 1.6 0 0 0 1.6 1.3h8.6a1.6 1.6 0 0 0 1.6-1.2l1.6-6.8H6.1"/>
+      </svg>
+        </button>
+      </form>
+      <div id="note-drop" class="note-drop" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 9"/></svg>
+        גרור לכאן תמונה של פתק
+        <small>או Ctrl+V לצילום מסך</small>
+      </div>
+      <section id="done" class="card done" hidden>
+        <button id="done-toggle" class="done-bar" type="button" aria-expanded="false" aria-controls="done-body">
+          <span class="done-ok" aria-hidden="true">✓</span>
+          <span class="done-label">נקנו</span>
+          <span id="done-count" class="done-count"></span>
+          <svg class="done-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <div id="done-body" class="done-body" hidden>
+          <div class="done-tools">
+            <button id="clear-checked" class="link" type="button">נקה הכל</button>
+          </div>
+          <ul id="done-list"></ul>
+        </div>
+      </section>
+    </aside>
+  </main>
+  <div id="sheet-scrim" class="scrim" hidden></div>
+  <form id="user-sheet" class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title" autocomplete="off" hidden>
+    <div class="grab" aria-hidden="true"></div>
+    <h2 id="sheet-title">משתמש חדש</h2>
+    <input id="user-name" maxlength="30" placeholder="איך קוראים לך?" aria-label="שם" required autofocus>
+    <div id="swatches" class="swatches" role="radiogroup" aria-label="צבע"></div>
+    <p id="sheet-error" class="sheet-error" role="alert" hidden></p>
+    <button type="submit" class="primary">כניסה לרשימה שלי</button>
+  </form>
+  <div id="cat-scrim" class="scrim" hidden></div>
+  <div id="cat-sheet" class="sheet cat-sheet" role="dialog" aria-modal="true" aria-labelledby="cat-title" hidden>
+    <div class="grab" aria-hidden="true"></div>
+    <h2 id="cat-title"></h2>
+    <p id="cat-hint" class="cat-hint" hidden></p>
+    <div id="cat-chips" class="cat-chips"></div>
+  </div>
+  <div id="edit-scrim" class="scrim" hidden></div>
+  <form id="edit-sheet" class="sheet cat-sheet" role="dialog" aria-modal="true" aria-labelledby="edit-title" autocomplete="off" hidden>
+    <div class="grab" aria-hidden="true"></div>
+    <h2 id="edit-title">עריכת פריט</h2>
+    <input id="edit-name" maxlength="80" aria-label="שם הפריט" required>
+    <small id="edit-cat-title" class="edit-label">קטגוריה</small>
+    <div id="edit-chips" class="cat-chips" role="radiogroup" aria-labelledby="edit-cat-title"></div>
+    <div class="sheet-actions">
+      <button type="submit" class="primary">שמירה</button>
+      <button type="button" id="edit-cancel" class="secondary">ביטול</button>
+    </div>
+  </form>
+  <div id="finish-scrim" class="scrim" hidden></div>
+  <div id="finish-sheet" class="sheet cat-sheet finish-sheet" role="dialog" aria-modal="true" aria-labelledby="finish-title" aria-describedby="finish-sub" hidden>
+    <div class="grab" aria-hidden="true"></div>
+    <span class="finish-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+           stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/>
+        <path d="M2.5 3.5h2.6l2.3 11.2a1.6 1.6 0 0 0 1.6 1.3h8.6a1.6 1.6 0 0 0 1.6-1.2l1.6-6.8H6.1"/>
+      </svg>
+    </span>
+    <h2 id="finish-title">סיימת לקנות?</h2>
+    <p id="finish-sub" class="finish-sub"></p>
+    <div class="sheet-actions">
+      <button type="button" id="finish-yes" class="primary">כן, סיימתי</button>
+      <button type="button" id="finish-no" class="secondary">עוד לא</button>
+    </div>
+  </div>
+  <!-- רשימות שמורות (#25) -->
+  <div id="saved-scrim" class="scrim" hidden></div>
+  <div id="saved-sheet" class="sheet cat-sheet list-sheet" role="dialog" aria-modal="true" aria-labelledby="saved-title" hidden>
+    <div class="grab" aria-hidden="true"></div>
+    <div class="sheet-head">
+      <h2 id="saved-title">רשימות שמורות</h2>
+      <small id="saved-count"></small>
+    </div>
+    <ul id="saved-rows" class="saved-rows"></ul>
+    <div id="saved-empty" class="saved-empty" hidden>
+      <span class="finish-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M7 3h10a1 1 0 0 1 1 1v17l-6-4-6 4V4a1 1 0 0 1 1-1z"/><path d="M9.5 8h5M9.5 11.5h5"/>
+        </svg>
+      </span>
+      <p>שומרים רשימה שחוזרת כל שבוע, ואז מוסיפים אותה בלחיצה אחת.</p>
+      <button id="saved-empty-save" class="primary" type="button">שמור את הרשימה הנוכחית</button>
+    </div>
+    <button id="saved-save" class="secondary" type="button">+ שמור את הרשימה הנוכחית</button>
+  </div>
+  <div id="save-scrim" class="scrim" hidden></div>
+  <form id="save-sheet" class="sheet cat-sheet" role="dialog" aria-modal="true" aria-labelledby="save-title" autocomplete="off" hidden>
+    <div class="grab" aria-hidden="true"></div>
+    <h2 id="save-title">שמירה כרשימה שמורה</h2>
+    <input id="save-name" maxlength="40" placeholder="שם הרשימה" aria-label="שם הרשימה" required>
+    <div id="save-chips" class="cat-chips" role="group" aria-label="שמות מוכנים"></div>
+    <p id="save-hint" class="cat-hint"></p>
+    <div id="save-main">
+      <button type="submit" class="primary">שמור</button>
+    </div>
+    <div id="save-confirm" class="save-confirm" role="alert" hidden>
+      <p>כבר יש רשימה בשם הזה. להחליף אותה?</p>
+      <div class="sheet-actions">
+        <button type="button" id="save-replace" class="primary">החלף</button>
+        <button type="button" id="save-cancel" class="secondary">ביטול</button>
+      </div>
+    </div>
+  </form>
+  <div id="pick-scrim" class="scrim" hidden></div>
+  <div id="pick-sheet" class="sheet cat-sheet list-sheet" role="dialog" aria-modal="true" aria-labelledby="pick-title" hidden>
+    <div class="grab" aria-hidden="true"></div>
+    <div class="sheet-head">
+      <h2 id="pick-title"></h2>
+      <small id="pick-count" aria-live="polite"></small>
+    </div>
+    <ul id="pick-rows" class="pick-rows"></ul>
+    <button id="pick-add" class="primary" type="button"></button>
+  </div>
+  <!-- הוספת כמה פריטים יחד (#26): הדבקה, פסיקים או שיתוף מוואטסאפ -->
+  <div id="multi-scrim" class="scrim" hidden></div>
+  <div id="multi-sheet" class="sheet cat-sheet list-sheet multi-sheet" role="dialog" aria-modal="true" aria-labelledby="multi-title" hidden>
+    <div class="grab" aria-hidden="true"></div>
+    <!-- צילום פתק (#9): התמונה, מה קורה עכשיו, ו"צלם שוב" -->
+    <div id="note-head" class="note-head" hidden>
+      <button type="button" id="note-thumb" class="note-thumb" aria-label="הגדלת הפתק"><img id="note-thumb-img" alt=""></button>
+      <div class="note-tx"><b id="note-title"></b><small><span id="note-sub"></span><span id="note-hint" class="note-hint"> · לחץ על הפתק להגדלה</span></small></div>
+      <button type="button" id="note-retake" class="note-retake" aria-label="צלם שוב" title="צלם שוב">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.5-5.8M4 4v4h4"/></svg>
+      </button>
+    </div>
+    <div id="note-msg" class="note-msg" hidden>
+      <span class="note-ic" aria-hidden="true"><svg id="note-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></svg></span>
+      <h2 id="note-msg-title"></h2>
+      <p id="note-msg-text"></p>
+      <ul id="note-tips" class="note-tips" hidden>
+        <li>צלם מלמעלה, כשכל הפתק בתוך המסגרת</li>
+        <li>באור טוב, בלי צל על הדף</li>
+      </ul>
+    </div>
+    <div class="sheet-head">
+      <h2 id="multi-title"></h2>
+      <small id="multi-count" aria-live="polite"></small>
+    </div>
+    <div class="multi-body">
+      <img id="note-side" class="note-side" alt="הפתק">
+      <ul id="multi-rows" class="multi-rows"></ul>
+    </div>
+    <p id="multi-note" class="multi-note" hidden></p>
+    <div id="multi-actions" class="sheet-actions">
+      <button id="multi-add" class="primary" type="button"></button>
+      <button id="multi-cancel" class="secondary multi-cancel" type="button">ביטול <kbd>Esc</kbd></button>
+    </div>
+    <div id="note-actions" class="note-actions" hidden>
+      <button id="note-primary" class="primary" type="button"></button>
+      <button id="note-secondary" class="secondary" type="button"></button>
+    </div>
+  </div>
+  <!-- הגדלת הפתק מעל החלונית (#9) -->
+  <button type="button" id="note-big" class="note-big" aria-label="הקטנת הפתק" hidden>
+    <img id="note-big-img" alt="הפתק">
+    <span>לחץ להקטנה</span>
+  </button>
+  <input type="file" id="note-file" accept="image/*" hidden>
+  <input type="file" id="note-camera" accept="image/*" capture="environment" hidden>
+  <div id="qty-scrim" class="scrim" hidden></div>
+  <form id="qty-sheet" class="sheet cat-sheet" role="dialog" aria-modal="true" aria-labelledby="qty-title" autocomplete="off" hidden>
+    <div class="grab" aria-hidden="true"></div>
+    <h2 id="qty-title"></h2>
+    <input id="qty-input" maxlength="20" placeholder="למשל 2, קילו, 3 חבילות" aria-label="כמות">
+    <div class="sheet-actions">
+      <button type="submit" class="primary">שמירה</button>
+      <button type="button" id="qty-cancel" class="secondary">ביטול</button>
+    </div>
+  </form>
+  <!-- אנימציית סיום (#6): וי שמתמלא וקונפטי בצבעי הקטגוריות -->
+  <div id="party" class="party" role="status" hidden>
+    <i style="background:#4caf50;--x:-95px;--y:-120px;--r:200deg"></i>
+    <i style="background:#42a5f5;--x:90px;--y:-130px;--r:-160deg"></i>
+    <i style="background:#f2a93b;--x:-120px;--y:20px;--r:240deg"></i>
+    <i style="background:#e5675a;--x:115px;--y:10px;--r:-220deg"></i>
+    <i style="background:#9c7ae0;--x:-60px;--y:140px;--r:180deg"></i>
+    <i style="background:#0f7c80;--x:70px;--y:150px;--r:-200deg"></i>
+    <i style="background:#b0875a;--x:10px;--y:-165px;--r:150deg"></i>
+    <i style="background:#8fe3e4;--x:-135px;--y:-60px;--r:-140deg"></i>
+    <i style="background:#4caf50;--x:135px;--y:-70px;--r:260deg"></i>
+    <span class="party-ring" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+    </span>
+    <h2>כל הכבוד!</h2>
+    <p id="party-sub"></p>
+  </div>
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden>
+    <span id="toast-text" class="toast-text"></span>
+    <button id="toast-undo" class="toast-undo" type="button">ביטול</button>
+  </div>
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+  <script src="{{ url_for('static', filename='apk-update.js') }}"></script>
+  <script>ApkUpdate.init({ pkg: 'net.tailf4515f.shopping' });</script>
+</body>
+</html>

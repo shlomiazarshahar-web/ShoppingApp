@@ -1,0 +1,35 @@
+        <!-- #14 widget: נוסף אוטומטית ע"י widget\inject-widget.ps1 אחרי bubblewrap update -->
+        <receiver
+            android:name="net.tailf4515f.shopping.widget.ShopWidget"
+            android:exported="false"
+            android:label="@string/w_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/shop_widget_info" />
+        </receiver>
+
+        <service
+            android:name="net.tailf4515f.shopping.widget.ListService"
+            android:exported="false"
+            android:permission="android.permission.BIND_REMOTEVIEWS" />
+
+        <service
+            android:name="net.tailf4515f.shopping.widget.SyncJob"
+            android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
+
+        <activity
+            android:name="net.tailf4515f.shopping.widget.ConfigActivity"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:label="@string/cfg_title"
+            android:taskAffinity="net.tailf4515f.shopping.widgetconfig"
+            android:theme="@style/ShopWidgetConfig">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
+        <!-- #14 widget end -->

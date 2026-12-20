@@ -1,0 +1,29 @@
+# פרודקשן: פורט 5020, ללא bind של static/templates (הקוד נאפה לתוך האימג').
+# ts-shopping: קונטיינר Tailscale צמוד שחושף את האפליקציה ב-HTTPS ציבורי (Funnel).
+services:
+  shopping-app:
+    build: .
+    container_name: shopping-app
+    restart: unless-stopped
+    ports:
+      - "5020:5000"
+    env_file:
+      - path: .env
+        required: false
+    volumes:
+      - ./data:/data
+
+  ts-shopping:
+    image: tailscale/tailscale:latest
+    container_name: ts-shopping
+    network_mode: service:shopping-app
+    restart: unless-stopped
+    environment:
+      - TS_AUTHKEY=${TS_AUTHKEY}
+      - TS_HOSTNAME=shopping
+      - TS_STATE_DIR=/var/lib/tailscale
+      - TS_USERSPACE=true
+      - TS_SERVE_CONFIG=/config/serve.json
+    volumes:
+      - ./ts-state:/var/lib/tailscale
+      - ./ts-config:/config

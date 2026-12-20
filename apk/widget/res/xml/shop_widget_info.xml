@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- #14: מינימום 2x2, ברירת מחדל 4x2, מתיחה לשני הכיוונים. רענון דרך JobScheduler, לא updatePeriodMillis -->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:minWidth="110dp"
+    android:minHeight="110dp"
+    android:minResizeWidth="110dp"
+    android:minResizeHeight="110dp"
+    android:targetCellWidth="4"
+    android:targetCellHeight="2"
+    android:resizeMode="horizontal|vertical"
+    android:updatePeriodMillis="0"
+    android:widgetCategory="home_screen"
+    android:initialLayout="@layout/shop_widget_loading"
+    android:previewLayout="@layout/shop_widget_preview"
+    android:previewImage="@drawable/shop_widget_preview_img"
+    android:description="@string/w_desc"
+    android:configure="net.tailf4515f.shopping.widget.ConfigActivity"
+    android:widgetFeatures="reconfigurable" />

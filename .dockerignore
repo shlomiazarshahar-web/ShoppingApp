@@ -1,0 +1,15 @@
+data
+backup
+.env
+__pycache__
+*.db
+ts-state
+ts-config
+env-add-23.txt
+
+.git
+.gitignore
+.gitattributes
+apk
+deploy
+design

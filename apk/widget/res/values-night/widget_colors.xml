@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="w_card">#182325</color>
+    <color name="w_fg">#E2EDED</color>
+    <color name="w_acc">#4FC3C4</color>
+    <color name="w_hfg">#062022</color>
+    <color name="w_muted">#8AA1A2</color>
+    <color name="w_line">#243233</color>
+    <color name="w_soft">#163A3B</color>
+    <color name="w_warn">#F0A35E</color>
+    <color name="w_acc12">#1F4FC3C4</color>
+    <color name="w_hbtn">#2E062022</color>
+    <color name="w_appbg">#0F1718</color>
+</resources>

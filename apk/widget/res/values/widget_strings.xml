@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="w_label">רשימת קניות</string>
+    <string name="w_desc">מה שעוד לא נקנה ברשימה שלך, עם סימון \"נקנה\"</string>
+    <string name="w_title">רשימת קניות</string>
+    <string name="w_title_small">קניות</string>
+    <string name="w_no_name">לא נבחר שם</string>
+    <string name="w_whose">של מי הרשימה?</string>
+    <string name="w_tap_pick">לחיצה כאן לבחירת שם</string>
+    <string name="w_all_bought">הכל נקנה</string>
+    <string name="w_add_item">הוספת פריט</string>
+    <string name="w_loading">טוען…</string>
+    <string name="w_refresh">רענון</string>
+    <string name="w_add">הוספה</string>
+    <string name="w_preview_sub">5 לקנות</string>
+    <string name="w_preview_1">עגבניות</string>
+    <string name="w_preview_1q">1 ק״ג</string>
+    <string name="w_preview_2">חלב</string>
+    <string name="w_preview_3">לחם שאור</string>
+    <string name="w_count">%1$d לקנות</string>
+    <string name="w_name_count">%1$s · %2$d לקנות</string>
+    <string name="w_updated">עודכן %1$s</string>
+    <string name="w_offline">אין חיבור · מ-%1$s</string>
+    <string name="w_offline_never">אין חיבור</string>
+    <string name="w_pending">%1$d ממתין</string>
+    <string name="cfg_title">ווידג\'ט רשימת קניות</string>
+    <string name="cfg_sub">פעם אחת, כשמוסיפים אותו</string>
+    <string name="cfg_question">של מי הרשימה בווידג\'ט?</string>
+    <string name="cfg_hint">אפשר להוסיף ווידג\'ט שני עם שם אחר, למשל לרשימה של מישהו אחר בבית.</string>
+    <string name="cfg_qty">להראות כמויות</string>
+    <string name="cfg_add">הוסף ווידג\'ט</string>
+    <string name="cfg_save">שמירה</string>
+    <string name="cfg_loading">טוען את השמות…</string>
+    <string name="cfg_error">אין חיבור לשרת. לחיצה כאן לנסות שוב.</string>
+    <string name="cfg_empty">אין עדיין משתמשים. צריך להיכנס פעם אחת לאפליקציה.</string>
+</resources>

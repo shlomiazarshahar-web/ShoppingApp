@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- #14 ווידג'ט: צבעי "טורקיז ים" קבועים (לא Material You). כהה ב-values-night -->
+<resources>
+    <color name="w_card">#FFFFFF</color>
+    <color name="w_fg">#14292B</color>
+    <color name="w_acc">#0F7C80</color>
+    <color name="w_hfg">#FFFFFF</color>
+    <color name="w_muted">#647A7C</color>
+    <color name="w_line">#DDE8E8</color>
+    <color name="w_soft">#D9EEEE</color>
+    <color name="w_warn">#B5651D</color>
+    <color name="w_acc12">#1F0F7C80</color>
+    <color name="w_hbtn">#2EFFFFFF</color>
+    <color name="w_appbg">#EFF5F5</color>
+</resources>

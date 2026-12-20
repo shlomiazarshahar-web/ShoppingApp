@@ -1,0 +1,73 @@
+{
+  "packageId": "net.tailf4515f.shopping",
+  "host": "shopping.tailf4515f.ts.net",
+  "name": "רשימת קניות",
+  "launcherName": "קניות",
+  "display": "standalone",
+  "themeColor": "#0F7C80",
+  "themeColorDark": "#0F1718",
+  "navigationColor": "#EFF5F5",
+  "navigationColorDark": "#0F1718",
+  "navigationDividerColor": "#EFF5F5",
+  "navigationDividerColorDark": "#0F1718",
+  "backgroundColor": "#EFF5F5",
+  "enableNotifications": true,
+  "startUrl": "/?apk=3",
+  "iconUrl": "https://shopping.tailf4515f.ts.net/static/icons/icon-512.png",
+  "maskableIconUrl": "https://shopping.tailf4515f.ts.net/static/icons/icon-maskable-512.png",
+  "splashScreenFadeOutDuration": 300,
+  "signingKey": {
+    "path": "Y:\\AppData\\ShoppingAppAPK\\signing.keystore",
+    "alias": "my-key-alias"
+  },
+  "appVersionName": "1.0.2",
+  "appVersionCode": 3,
+  "shortcuts": [
+    {
+      "name": "הוסף פריט",
+      "shortName": "הוסף",
+      "url": "https://shopping.tailf4515f.ts.net/?action=add",
+      "chosenIconUrl": "https://shopping.tailf4515f.ts.net/static/icons/icon-192.png"
+    },
+    {
+      "name": "מה כבר נקנה",
+      "shortName": "נקנו",
+      "url": "https://shopping.tailf4515f.ts.net/?action=done",
+      "chosenIconUrl": "https://shopping.tailf4515f.ts.net/static/icons/icon-192.png"
+    },
+    {
+      "name": "החלף משתמש",
+      "shortName": "משתמש",
+      "url": "https://shopping.tailf4515f.ts.net/?action=user",
+      "chosenIconUrl": "https://shopping.tailf4515f.ts.net/static/icons/icon-192.png"
+    }
+  ],
+  "generatorApp": "bubblewrap-cli",
+  "webManifestUrl": "https://shopping.tailf4515f.ts.net/manifest.webmanifest",
+  "fallbackType": "customtabs",
+  "features": {},
+  "alphaDependencies": {
+    "enabled": false
+  },
+  "enableSiteSettingsShortcut": true,
+  "isChromeOSOnly": false,
+  "isMetaQuest": false,
+  "fullScopeUrl": "https://shopping.tailf4515f.ts.net/",
+  "minSdkVersion": 24,
+  "shareTarget": {
+    "action": "https://shopping.tailf4515f.ts.net/share",
+    "method": "GET",
+    "params": {
+      "title": "title",
+      "text": "text",
+      "url": "url"
+    }
+  },
+  "orientation": "portrait",
+  "fingerprints": [],
+  "additionalTrustedOrigins": [],
+  "retainedBundles": [],
+  "protocolHandlers": [],
+  "displayOverride": [],
+  "appVersion": "1.0.2"
+}

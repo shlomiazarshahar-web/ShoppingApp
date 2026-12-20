@@ -347,32 +347,60 @@ body.store .del { display: none; }
 .finish-sheet h2 { font-size: 1.15rem; }
 .finish-sub { margin: -6px 0 2px; font-size: .9rem; color: var(--muted); }
 
-/* אנימציית סיום: מצב הסיום הוא ברירת המחדל, כך שבלי אנימציות (reduced motion) רואים רק את התוצאה */
+/* אנימציית סיום (#33): קבלה וחותמת. המצב הסופי הוא ברירת המחדל, כך שבלי אנימציות
+   (reduced motion, או נגיעה שמדלגת = .skip) רואים רק את התוצאה */
 .party {
   position: fixed; inset: 0; z-index: 30; background: var(--bg); color: var(--fg);
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
-  overflow: hidden; text-align: center;
+  display: flex; flex-direction: column; align-items: center; overflow: hidden; text-align: center;
+  padding-top: clamp(24px, 15vh, 140px); animation: rc-fade .25s ease-out both;
 }
 .party[hidden] { display: none; }
-.party-ring {
-  position: relative; width: 110px; height: 110px; border-radius: 50%; background: var(--acc); color: var(--acc-fg);
-  display: grid; place-items: center; animation: party-pop .5s ease-out both;
+.party.out { opacity: 0; transition: opacity .25s ease-in; }
+.rc-slot { position: relative; z-index: 1; width: 300px; max-width: 90vw; height: 16px; border-radius: 8px; background: #0b4f52; flex: none; }
+:root[data-theme="dark"] .rc-slot { background: var(--acc); }
+/* החיתוך מתחיל באמצע החריץ, כך שהנייר יוצא מתוכו; הריפוד משאיר מקום לצל */
+.rc-clip { margin-top: -8px; padding: 0 24px 28px; overflow: hidden; flex: none; }
+.rc-sheet {
+  width: 260px; filter: drop-shadow(0 6px 18px rgba(20, 41, 43, .08));
+  animation: rc-print 1.15s steps(9, end) .25s both;
 }
-.party-ring svg { width: 56px; height: 56px; stroke-dasharray: 30; animation: party-draw .45s ease-out .3s both; }
-.party h2 { margin: 6px 0 0; font-size: 1.35rem; animation: party-up .4s ease-out .55s both; }
-.party p { margin: 0; color: var(--muted); font-size: .95rem; animation: party-up .4s ease-out .65s both; }
-.party i {
-  position: absolute; top: 46%; left: 50%; width: 8px; height: 12px; border-radius: 2px; opacity: 0;
-  animation: party-burst 1.5s ease-out .3s both;
+.rc-paper {
+  position: relative; background: var(--card); padding: 26px 20px 14px;
+  display: flex; flex-direction: column; gap: 9px; font: .92rem/1.3 var(--font); text-align: start;
 }
-@keyframes party-pop { 0% { transform: scale(.2); } 70% { transform: scale(1.12); } 100% { transform: scale(1); } }
-@keyframes party-draw { from { stroke-dashoffset: 30; } to { stroke-dashoffset: 0; } }
-@keyframes party-up { from { opacity: 0; transform: translateY(10px); } }
-@keyframes party-burst {
-  0% { opacity: 0; transform: translate(-50%, -50%); }
-  8%, 75% { opacity: 1; }
-  100% { opacity: 0; transform: translate(calc(-50% + var(--x)), calc(-50% + var(--y))) rotate(var(--r)); }
+.rc-zig { display: block; width: 260px; height: 12px; }
+.rc-zig-fill { fill: var(--card); }
+.rc-zig-line { fill: none; stroke: none; }
+:root[data-theme="dark"] .rc-sheet { filter: none; }
+:root[data-theme="dark"] .rc-paper { border: 1px solid var(--line); border-bottom: 0; }
+:root[data-theme="dark"] .rc-zig-line { stroke: var(--line); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.rc-title { font-size: 1.05rem; font-weight: 700; text-align: center; }
+.rc-date { margin-top: -6px; font-size: .8rem; color: var(--muted); text-align: center; }
+.rc-dash { width: 100%; margin: 2px 0; border: 0; border-top: 2px dashed var(--line); }
+.rc-rows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 9px; }
+.rc-rows li { display: flex; align-items: center; gap: 8px; }
+.rc-rows i { width: 9px; height: 9px; border-radius: 50%; flex: none; }
+.rc-rows b { margin-inline-start: auto; font-weight: 400; font-variant-numeric: tabular-nums; }
+.rc-total { display: flex; justify-content: space-between; font-size: 1rem; font-weight: 700; }
+.rc-stamp {
+  position: absolute; top: 47%; left: 50%; z-index: 1; pointer-events: none; white-space: nowrap;
+  padding: 6px 16px; border: 4px solid var(--acc); border-radius: 12px; color: var(--acc);
+  background: rgba(255, 255, 255, .6); font-size: 1.6rem; font-weight: 700; line-height: 1.2;
+  opacity: .95; transform: translate(-72%, -50%) rotate(-12deg);
+  animation: rc-stamp .35s ease-in 1.6s both;
 }
+:root[data-theme="dark"] .rc-stamp { background: color-mix(in srgb, var(--card) 60%, transparent); }
+.party h2 { margin: 40px 0 0; font-size: 1.5rem; font-weight: 700; animation: rc-up .4s ease-out 2s both; }
+.party p { margin: 6px 0 0; color: var(--muted); font-size: 1rem; animation: rc-up .4s ease-out 2s both; }
+.party.skip, .party.skip * { animation: none !important; }
+@keyframes rc-fade { from { opacity: 0; } }
+@keyframes rc-print { from { transform: translateY(-100%); } }
+@keyframes rc-stamp {
+  0% { opacity: 0; transform: translate(-72%, -50%) rotate(-12deg) scale(2.4); }
+  70% { opacity: .95; transform: translate(-72%, -50%) rotate(-12deg) scale(.94); }
+  100% { opacity: .95; transform: translate(-72%, -50%) rotate(-12deg) scale(1); }
+}
+@keyframes rc-up { from { opacity: 0; transform: translateY(12px); } }
 
 /* --- רשימות שמורות (#25) --- */
 /* טוסט כשחלונית פתוחה: למעלה, כדי לא להסתיר את השורות שלה */

@@ -312,22 +312,28 @@
       <button type="button" id="qty-cancel" class="secondary">ביטול</button>
     </div>
   </form>
-  <!-- אנימציית סיום (#6): וי שמתמלא וקונפטי בצבעי הקטגוריות -->
+  <!-- אנימציית סיום (#33): קבלה שיוצאת מהמדפסת וחותמת "נקנה". נגיעה מדלגת לסוף. -->
   <div id="party" class="party" role="status" hidden>
-    <i style="background:#4caf50;--x:-95px;--y:-120px;--r:200deg"></i>
-    <i style="background:#42a5f5;--x:90px;--y:-130px;--r:-160deg"></i>
-    <i style="background:#f2a93b;--x:-120px;--y:20px;--r:240deg"></i>
-    <i style="background:#e5675a;--x:115px;--y:10px;--r:-220deg"></i>
-    <i style="background:#9c7ae0;--x:-60px;--y:140px;--r:180deg"></i>
-    <i style="background:#0f7c80;--x:70px;--y:150px;--r:-200deg"></i>
-    <i style="background:#b0875a;--x:10px;--y:-165px;--r:150deg"></i>
-    <i style="background:#8fe3e4;--x:-135px;--y:-60px;--r:-140deg"></i>
-    <i style="background:#4caf50;--x:135px;--y:-70px;--r:260deg"></i>
-    <span class="party-ring" aria-hidden="true">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
-    </span>
+    <div class="rc-slot" aria-hidden="true"></div>
+    <div class="rc-clip">
+      <div class="rc-sheet">
+        <div class="rc-paper">
+          <b class="rc-title">קבלת קניות</b>
+          <small id="rc-date" class="rc-date"></small>
+          <hr class="rc-dash">
+          <ul id="rc-rows" class="rc-rows"></ul>
+          <hr class="rc-dash">
+          <div class="rc-total"><span>סה״כ</span><span id="rc-count"></span></div>
+          <span class="rc-stamp" aria-hidden="true">נקנה ✓</span>
+        </div>
+        <svg class="rc-zig" viewBox="0 0 260 12" preserveAspectRatio="none" aria-hidden="true">
+          <path class="rc-zig-fill" d="M0 0H260V0L250 12L240 0L230 12L220 0L210 12L200 0L190 12L180 0L170 12L160 0L150 12L140 0L130 12L120 0L110 12L100 0L90 12L80 0L70 12L60 0L50 12L40 0L30 12L20 0L10 12L0 0Z"/>
+          <path class="rc-zig-line" d="M0 0L10 12L20 0L30 12L40 0L50 12L60 0L70 12L80 0L90 12L100 0L110 12L120 0L130 12L140 0L150 12L160 0L170 12L180 0L190 12L200 0L210 12L220 0L230 12L240 0L250 12L260 0"/>
+        </svg>
+      </div>
+    </div>
     <h2>כל הכבוד!</h2>
-    <p id="party-sub"></p>
+    <p>הרשימה נוקתה</p>
   </div>
   <div id="toast" class="toast" role="status" aria-live="polite" hidden>
     <span id="toast-text" class="toast-text"></span>

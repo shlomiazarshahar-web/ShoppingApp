@@ -823,7 +823,7 @@ async function finishYes() {
   const cleared = lastItems.filter(i => i.checked);
   const allBought = cleared.length > 0 && cleared.length === lastItems.length;
   if (cleared.length) queue({ t: 'clear' });
-  if (allBought) await celebrate(cleared.length);
+  if (allBought) await celebrate(cleared);
   exitStore();
   window.scrollTo(0, 0);
   if (cleared.length) {
@@ -831,12 +831,92 @@ async function finishYes() {
   }
 }
 
-// וי שמתמלא וקונפטי, פעם אחת, כשתי שניות
-function celebrate(count) {
-  document.getElementById('party-sub').textContent = count === 1 ? 'פריט אחד נקנה' : `${count} פריטים נקנו`;
+// --- אנימציית סיום (#33): קבלת קניות עם חותמת "נקנה", פעם אחת, כ-2.8 שניות ---
+const RC_DAYS = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'];
+const RC_MAX_ROWS = 5;
+
+// שורה לכל קטגוריה שנקנתה, הגדולה קודם. יותר מ-5: השאר מתאחדות ל"אחר".
+// הספירה היא מספר שורות הפריטים, לא סכום הכמויות.
+function receiptRows(bought) {
+  const known = new Map(categories.map(c => [c.key, c]));
+  const other = known.get('other') || { key: 'other', name: 'אחר', color: '#8a9a9b' };
+  const counts = new Map();
+  for (const i of bought) {
+    const key = known.has(i.category) ? i.category : 'other';
+    counts.set(key, (counts.get(key) || 0) + 1);
+  }
+  const order = categories.map(c => c.key);
+  let rows = [...counts].map(([key, n]) => ({ ...(known.get(key) || other), n }))
+    .sort((a, b) => b.n - a.n || order.indexOf(a.key) - order.indexOf(b.key));
+  if (rows.length > RC_MAX_ROWS) {
+    const kept = rows.filter(r => r.key !== 'other').slice(0, RC_MAX_ROWS - 1);
+    const rest = rows.filter(r => !kept.includes(r)).reduce((s, r) => s + r.n, 0);
+    rows = [...kept, { ...other, color: '#8a9a9b', n: rest }].sort((a, b) => b.n - a.n);
+  }
+  return rows;
+}
+
+function fillReceipt(bought) {
+  const d = new Date();
+  document.getElementById('rc-date').textContent =
+    `יום ${RC_DAYS[d.getDay()]} · ${String(d.getDate()).padStart(2, '0')}.${String(d.getMonth() + 1).padStart(2, '0')}.${d.getFullYear()}`;
+  const ul = document.getElementById('rc-rows');
+  ul.replaceChildren(...receiptRows(bought).map((r) => {
+    const li = document.createElement('li');
+    const dot = document.createElement('i');
+    dot.style.background = r.color;
+    const name = document.createElement('span');
+    name.textContent = r.name;
+    const n = document.createElement('b');
+    n.textContent = String(r.n);
+    li.append(dot, name, n);
+    return li;
+  }));
+  const count = bought.length;
+  document.getElementById('rc-count').textContent = count === 1 ? 'פריט אחד' : `${count} פריטים`;
+}
+
+// 0-0.25 מסך נכנס · 0.25-1.4 הדפסה · 1.6-1.95 חותמת · 2.0-2.4 טקסט · עד 2.8 המתנה · 0.25 יציאה.
+// נגיעה מדלגת לסוף. reduced motion: המצב הסופי סטטי 1.5 שניות.
+function celebrate(bought) {
+  fillReceipt(bought);
+  partyEl.classList.remove('skip', 'out');
   partyEl.hidden = false;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  return new Promise((resolve) => setTimeout(() => { partyEl.hidden = true; resolve(); }, reduced ? 1200 : 2000));
+  return new Promise((resolve) => {
+    const timers = [];
+    let ending = false;
+    const done = () => {
+      timers.forEach(clearTimeout);
+      partyEl.removeEventListener('pointerdown', skip);
+      partyEl.hidden = true;
+      partyEl.classList.remove('skip', 'out');
+      resolve();
+    };
+    const leave = () => {
+      if (ending) return;
+      ending = true;
+      timers.forEach(clearTimeout);
+      if (reduced) { done(); return; }
+      partyEl.classList.add('out');
+      timers.push(setTimeout(done, 250));
+    };
+    function skip() {
+      if (ending) return;
+      timers.forEach(clearTimeout);
+      timers.length = 0;
+      partyEl.classList.add('skip');
+      timers.push(setTimeout(leave, 400));
+    }
+    partyEl.addEventListener('pointerdown', skip);
+    if (reduced) {
+      timers.push(setTimeout(leave, 1500));
+      return;
+    }
+    // החותמת נוחתת (1.6 + 70% מ-0.35 שניות)
+    timers.push(setTimeout(() => { try { navigator.vibrate && navigator.vibrate(30); } catch (e) {} }, 1850));
+    timers.push(setTimeout(leave, 2800));
+  });
 }
 
 cartBtn.addEventListener('click', () => (storeOn ? requestFinish() : enterStore()));

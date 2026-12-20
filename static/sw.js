@@ -1,5 +1,5 @@
 // מטמון לקבצי המעטפת בלבד. ה-API תמיד מהרשת (בלי קליטה האפליקציה משתמשת במה שנשמר ב-localStorage).
-const CACHE = 'shopping-v25';
+const CACHE = 'shopping-v26';
 const SHELL = ['/', '/static/style.css', '/static/app.js', '/static/apk-update.js', '/manifest.webmanifest',
   '/static/icons/icon-192.png', '/static/icons/icon.svg'];
 // בקליטה חלשה לא מחכים לרשת יותר מזה: עוברים למטמון (והרשת ממשיכה לעדכן אותו ברקע)

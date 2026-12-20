@@ -390,8 +390,7 @@ body.store .del { display: none; }
   animation: rc-stamp .35s ease-in 1.6s both;
 }
 :root[data-theme="dark"] .rc-stamp { background: color-mix(in srgb, var(--card) 60%, transparent); }
-.party h2 { margin: 40px 0 0; font-size: 1.5rem; font-weight: 700; animation: rc-up .4s ease-out 2s both; }
-.party p { margin: 6px 0 0; color: var(--muted); font-size: 1rem; animation: rc-up .4s ease-out 2s both; }
+.party p { margin: 40px 0 0; color: var(--muted); font-size: 1rem; animation: rc-up .4s ease-out 2s both; }
 .party.skip, .party.skip * { animation: none !important; }
 @keyframes rc-fade { from { opacity: 0; } }
 @keyframes rc-print { from { transform: translateY(-100%); } }
